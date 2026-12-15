@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+__pycache__/
+runs/
+.env
+wandb/
+
+.vercel/
+
+.env.*
+!.env.example
+.DS_Store
+*.pyc

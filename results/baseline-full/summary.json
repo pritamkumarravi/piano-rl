@@ -1,0 +1,31 @@
+{
+  "model": "Qwen/Qwen3.5-4B",
+  "checkpoint": null,
+  "temperature": 0,
+  "max_tokens": 256,
+  "scope": "IID procedural pilot; no aesthetic quality claim",
+  "n": 32,
+  "valid": 0,
+  "correct": 0,
+  "output_tokens": 2029,
+  "sources": [
+    "baseline",
+    "baseline-remaining"
+  ],
+  "midi_to_strudel": {
+    "n": 8,
+    "correct": 0
+  },
+  "reverse": {
+    "n": 8,
+    "correct": 0
+  },
+  "sequence": {
+    "n": 8,
+    "correct": 0
+  },
+  "transpose": {
+    "n": 8,
+    "correct": 0
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Piano RL — First notes</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><a class="brand" href="/">▥ <b>PIANO RL</b><span>RESEARCH LAB</span></a><a href="#results">The experiment ↗</a></header>
+<main><section class="intro"><div class="eyebrow"><i></i> EXPERIMENT 001 · SFT WARMUP</div><h1>A language model.<br>A few first <em>notes.</em></h1><p>Can post-training teach an LLM to make music?<br>Listen to our first Qwen3.5-4B checkpoint, one four-note pattern at a time.</p><div class="tags"><span>Qwen3.5 · 4B</span><span>256 training examples</span><span>Strudel → notes → sound</span></div></section>
+<section class="studio"><div class="composer"><div class="section-label">01 / GIVE IT A SCORE <span id="sample-count">32 saved samples</span></div><div id="families" class="chips"></div><label for="example">Held-out example</label><select id="example"></select><label for="prompt">Your instruction</label><textarea id="prompt" rows="5" maxlength="1200"></textarea><button id="generate" class="primary">Sample checkpoint <span>↗</span></button><details><summary>Live sampling access</summary><p>Saved examples work immediately. Live requests need the deployment’s demo access token.</p><input id="token" type="password" placeholder="Demo access token" autocomplete="off"><small>Kept in this tab only. Never enter your Tinker API key here.</small></details><p id="status" role="status">Select an example, then press play.</p></div>
+<div class="player"><div class="section-label">02 / LISTEN & INSPECT <span id="source">SAVED SFT OUTPUT</span></div><div class="transport"><button id="play" aria-label="Play pattern">▶</button><div><b id="track">Four notes, one cycle</b><small>Synthetic piano preview · 120 BPM · 4 beats</small></div><button id="midi" class="outline">↓ MIDI</button></div><div id="roll" class="roll" aria-label="Piano roll"></div><div class="beat-labels"><span>1</span><span>2</span><span>3</span><span>4</span></div><div id="keyboard" class="keyboard" aria-label="Piano keyboard"></div><div class="code-heading"><span>Strudel output</span><button id="copy">Copy</button></div><pre id="code"></pre><details class="base"><summary>Compare the base model’s output</summary><pre id="baseline"></pre><p>The pilot evaluator rejected this output under its restricted expression grammar.</p></details></div></section>
+<section id="results" class="results" aria-labelledby="experiment-title">
+  <div class="section-label">03 / THE EXPERIMENT <span>SFT PILOT · FULL TEST SET</span></div>
+  <h2 id="experiment-title">From instructions<br>to executable notes.</h2>
+  <p class="experiment-lead">After supervised fine-tuning, Qwen3.5-4B solved all 32 examples in our small four-note test set. The original model solved none under the same evaluator.</p>
+  <div class="stats">
+    <article><span>ORIGINAL MODEL</span><strong>0<span>/32</span></strong><p>0% exact event accuracy</p></article>
+    <article class="accent"><span>AFTER SFT</span><strong>32<span>/32</span></strong><p>100% exact event accuracy</p></article>
+    <article><span>TRAINING</span><strong>256</strong><p>Synthetic instruction–code pairs</p></article>
+  </div>
+  <div class="experiment-grid">
+    <article class="experiment-card">
+      <h3>What we trained</h3>
+      <p>The model takes a musical instruction and writes Strudel code, which describes a looping note pattern. This pilot uses four equally spaced notes across four beats.</p>
+      <dl class="setup-facts">
+        <div><dt>Model & method</dt><dd>Qwen3.5-4B · supervised fine-tuning (SFT) on Tinker · LoRA rank 16</dd></div>
+        <div><dt>Training schedule</dt><dd>2 epochs · batch size 16 · 32 updates · learning rate 0.0002</dd></div>
+        <div><dt>Data split</dt><dd>256 training / 32 validation / 32 test examples, generated with seed 42</dd></div>
+        <div><dt>Held-out material</dt><dd>Different source pitch tuples across splits; the same task templates and generation rules</dd></div>
+      </dl>
+    </article>
+    <article class="experiment-card">
+      <h3>How we tested it</h3>
+      <p>Both the original and fine-tuned models received the same test instructions and system prompt. Thinking was disabled, temperature was 0, and each answer had a 256-token limit.</p>
+      <ol class="eval-steps">
+        <li><b>Generate code.</b> One answer per test example, with no repairs to the output.</li>
+        <li><b>Execute the pattern.</b> A restricted Strudel evaluator extracts note events for one cycle. Unsupported or invalid code fails.</li>
+        <li><b>Compare events.</b> A pass requires an exact match to the expected pitches, start and end times, and piano instrument.</li>
+      </ol>
+      <p class="detail-note">All 32 test examples have been evaluated. The player above synthesizes these note events for listening; listening was not part of the score.</p>
+    </article>
+  </div>
+  <div class="task-results">
+    <h3>Results by task</h3>
+    <div class="table-scroll"><table>
+      <caption>Exact event matches on the full 32-example test set</caption>
+      <thead><tr><th scope="col">Task</th><th scope="col">Instruction</th><th scope="col">Original</th><th scope="col">After SFT</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sequence</th><td>Play four supplied pitches in order</td><td>0 / 8</td><td>8 / 8</td></tr>
+        <tr><th scope="row">Reverse</th><td>Play the supplied pitches backward</td><td>0 / 8</td><td>8 / 8</td></tr>
+        <tr><th scope="row">Transpose</th><td>Shift each pitch by the requested semitones</td><td>0 / 8</td><td>8 / 8</td></tr>
+        <tr><th scope="row">MIDI → Strudel</th><td>Reconstruct a supplied list of note events</td><td>0 / 8</td><td>8 / 8</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row" colspan="2">Total</th><td>0 / 32</td><td>32 / 32</td></tr></tfoot>
+    </table></div>
+  </div>
+  <aside class="interpretation">
+    <div><span class="eyebrow">HOW TO READ THIS RESULT</span><h3>A successful warmup.<br>Musical quality is still untested.</h3></div>
+    <div><p><b>What it supports.</b> SFT taught the model to produce the required code format and perform these simple note transformations on new pitch tuples.</p>
+    <p><b>The main limitation.</b> Every original-model output failed the restricted expression evaluator. The comparison therefore mixes format compliance with task correctness; it does not isolate improved musical reasoning. This is a small synthetic test using familiar templates, not an established music benchmark.</p>
+    <p><b>What comes next.</b> Test a stronger prompted baseline, unfamiliar instructions, longer patterns, rhythm and polyphony. Then compare SFT with SFT + RL. No RL training, subjective music-quality evaluation, or real piano performance was part of this experiment.</p></div>
+  </aside>
+</section>
+<footer><span>PIANO RL / OPEN RESEARCH IN PROGRESS</span><span>First make it play. Then ask what it learned.</span></footer></main><script src="/app.js" defer></script></body></html>
